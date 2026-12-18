@@ -1,5 +1,12 @@
 # @solidjs/start-devtools
 
+## 1.0.2
+
+### Patch Changes
+
+- 915ec6b: Rename Actions to Events in Activity, the command palette and session reports to avoid confusion with Solid's `action()` primitive.
+- d37a3a7: The devtools' own reads of the app no longer report `STRICT_READ_UNTRACKED` warnings about node fields such as `_flags`, `_time` and `_subs`. With a store in the app, a devtools read inside a strict-read scope of the app, such as an effect callback, made the runtime report each field read as the app's. The graph walk, the tree walk and the dev-hook listeners now read the app untracked.
+
 ## 1.0.1
 
 ### Patch Changes
