@@ -158,7 +158,7 @@ function propNames(owner: RawNode): string[] | undefined {
   const props = owner._component?.props;
   if (!props || typeof props !== 'object') return undefined;
   try {
-    return Object.keys(props);
+    return untrack(() => Object.keys(props));
   } catch {
     return undefined;
   }
@@ -179,7 +179,7 @@ export function readPropValues(owner: RawNode): PropValue[] {
   if (!props || typeof props !== 'object') return [];
   let names: string[];
   try {
-    names = Object.keys(props);
+    names = untrack(() => Object.keys(props));
   } catch {
     return [];
   }
