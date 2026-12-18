@@ -38,6 +38,7 @@ import { excludeOwner, includeOwner } from './ownership/registry.js';
 import { excludeReactiveOwner, includeReactiveOwner } from './reactivity/registry.js';
 import { startTimeline, TimelineBuilder, type TimelineEntry } from './timeline/tracker.js';
 import type { PaletteTarget } from './palette/search.js';
+import type { StructureMode } from './structure/rx-map.js';
 import { SignalHistory } from './structure/signal-history.js';
 import './index.css';
 
@@ -48,7 +49,6 @@ const CommandPalette = clientOnly(() => import('./palette/index.js'), { lazy: tr
 
 /** A view of the dock. */
 type Tab = 'health' | 'activity' | 'structure';
-type StructureMode = 'owners' | 'graph';
 
 const VIEWS: { value: Tab; label: string }[] = [
   { value: 'health', label: 'Health' },
@@ -297,7 +297,11 @@ export function DevToolbar(props: DevToolbarProps) {
     const saved = readDockState();
     const restored = savedTab(saved.tab);
     if (restored) setTab(restored);
-    if (saved.structureMode === 'owners' || saved.structureMode === 'graph') {
+    if (
+      saved.structureMode === 'owners' ||
+      saved.structureMode === 'graph' ||
+      saved.structureMode === 'map'
+    ) {
       setStructureMode(saved.structureMode);
     }
     void loadSolidVersion().then((value) => {
