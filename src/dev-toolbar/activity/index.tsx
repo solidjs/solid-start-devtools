@@ -491,7 +491,7 @@ export default function ActivityViewer(props: ActivityViewerProps): JSX.Element 
                     </div>
                   }
                 >
-                  <For each={buckets()} keyed={(bucket) => bucket.label}>
+                  <For each={buckets()} keyed={(bucket) => bucket.key}>
                     {(bucket) => (
                       <>
                         <div data-solid-activity-group>{bucket().label}</div>

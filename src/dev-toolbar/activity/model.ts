@@ -554,7 +554,12 @@ export function resolveSelection(
 
 // ---------------------------------------------------------------- time groups
 
+/** The span of the clock one group covers. */
+const GROUP_MS = 10_000;
+
 export interface RowBucket {
+  /** The span the rows ended in. It stays the same as they age. */
+  key: number;
   label: string;
   rows: ActivityRow[];
 }
@@ -568,14 +573,18 @@ export function bucketLabel(ageMs: number): string {
   return `${Math.floor(age / 3_600_000)}h ago`;
 }
 
-/** Splits a newest-first list into runs of rows with the same age label. */
+/**
+ * Splits a newest-first list into the `GROUP_MS` spans of the clock the rows
+ * ended in, each labeled by the age of its newest row. A row stays in its group
+ * as it ages, so time passing changes only the labels.
+ */
 export function bucketRows(rows: readonly ActivityRow[], now: number): RowBucket[] {
   const buckets: RowBucket[] = [];
   for (const row of rows) {
-    const label = bucketLabel(now - row.end);
+    const key = Math.floor(row.end / GROUP_MS);
     const last = buckets[buckets.length - 1];
-    if (last && last.label === label) last.rows.push(row);
-    else buckets.push({ label, rows: [row] });
+    if (last && last.key === key) last.rows.push(row);
+    else buckets.push({ key, label: bucketLabel(now - row.end), rows: [row] });
   }
   return buckets;
 }

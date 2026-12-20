@@ -274,6 +274,35 @@ describe('time groups', () => {
       ['1m ago', 1],
     ]);
   });
+
+  it('keeps each row in its group as the rows age', () => {
+    // Two events two seconds apart, within one 10s span of the clock and across two.
+    for (const [older, newer] of [
+      [11_000, 13_000],
+      [9_000, 11_000],
+    ]) {
+      const { rows } = collect({ entries: [entry(2, 'b', newer), entry(1, 'a', older)] });
+      const groups = (now: number) =>
+        bucketRows(rows, now).map((bucket) => [bucket.key, bucket.rows.map((row) => row.key)]);
+      const first = groups(newer);
+      // Past the 5s, 10s and 20s marks of both, until the older one leaves the last 30 seconds.
+      for (let now = newer; now <= older + WINDOW_MS; now += 250) {
+        expect(groups(now)).toEqual(first);
+      }
+    }
+  });
+
+  it('labels each group by the age of its newest row', () => {
+    const { rows } = collect({
+      entries: [entry(3, 'c', 13_000), entry(2, 'b', 11_000), entry(1, 'a', 1_000)],
+    });
+    const labels = (now: number) => bucketRows(rows, now).map((bucket) => bucket.label);
+    // Each entry ends 2ms after it starts.
+    expect(labels(13_002)).toEqual(['just now', '10s ago']);
+    expect(labels(18_002)).toEqual(['5s ago', '10s ago']);
+    expect(labels(21_002)).toEqual(['5s ago', '20s ago']);
+    expect(labels(23_002)).toEqual(['10s ago', '20s ago']);
+  });
 });
 
 describe('lanes', () => {

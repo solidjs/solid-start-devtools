@@ -639,6 +639,34 @@ test('keeps the selected action listed after it leaves the last 30 seconds', asy
   await expect(page.locator('[data-solid-activity-detail]')).toContainText('0 → 1');
 });
 
+test('keeps Activity rows in place as they age', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  // Two events two seconds apart.
+  await page.locator('#increment-count').click();
+  await page.clock.runFor(2000);
+  await page.locator('#emit-warning').click();
+
+  await openTab(page, 'Timeline');
+  const rows = page.locator('[data-solid-activity-row][data-kind="action"]');
+  await expect(rows).toHaveCount(2);
+  const heading = page.locator('[data-solid-activity-group]').first();
+  await expect(heading).toHaveText('just now');
+  await rows.last().click();
+  const tops = () =>
+    rows.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+  const before = await tops();
+
+  // Past the 5s, 10s and 20s marks of both, before the first leaves the last 30 seconds.
+  for (let step = 0; step < 22; step++) {
+    await page.clock.runFor(1000);
+    expect(await tops()).toEqual(before);
+  }
+  await expect(heading).toHaveText('20s ago');
+  // The groups are not rebuilt when their labels change, so the clicked row keeps its focus.
+  await expect(rows.last()).toBeFocused();
+});
+
 test('clears a paused Activity view', async ({ page }) => {
   await page.goto('/');
   await page.locator('#increment-count').click();
